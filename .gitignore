@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+# Local demo database
+*.db
+*.db-shm
+*.db-wal
+# Secrets: never commit these
+firebase-service-account.json
+appsettings.*.local.json
+.env.local
+# Node
+node_modules/
+Frontend/dist/
+# Flutter
+lifetag_mobile/build/
+lifetag_mobile/.dart_tool/
+lifetag_mobile/android/local.properties
+lifetag_mobile/android/.gradle/
+*.apk

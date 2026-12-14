@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Life Tag – offline demo QR codes</title>
+<style>
+  body { font-family: Inter, system-ui, sans-serif; background: #f8fbff; color: #0f172a; margin: 0; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  p { color: #475569; margin: 4px 0 16px; }
+  select, button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; text-align: center; box-shadow: 0 8px 24px rgba(0,90,220,.08); break-inside: avoid; }
+  .card img { width: 180px; height: 180px; }
+  .code { font-weight: 800; font-size: 20px; letter-spacing: 2px; color: #005adc; }
+  .url { font-size: 11px; color: #64748b; word-break: break-all; }
+  .note { background: #eef5ff; border-radius: 12px; padding: 12px 16px; }
+  @media print { .noprint { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+  <h1>Life Tag – offline demo QR codes</h1>
+  <p class="noprint">Scan with a phone that is on the same Wi-Fi as this laptop. Print this page (Ctrl+P) to stick the codes on the demo bracelets.</p>
+  <div class="noprint">
+    Laptop address: <select id="ip"></select>
+    <button onclick="window.print()">Print</button>
+  </div>
+  <p class="note">PIN for every demo bracelet: <b>1234</b>. Bracelet <b>A7K92M</b> already has a full medical profile and a linked guardian
+    (guardian app login: guardian@lifetag.demo / demo1234).</p>
+  <div class="grid" id="grid"></div>
+<script>
+  const codes = ['A7K92M', 'B4X83N', 'C6P59R', 'D2T74W', 'E8V36Y'];
+  const port = location.port || '5094';
+  function render(ip) {
+    document.getElementById('grid').innerHTML = codes.map(c => {
+      const url = `http://${ip}:${port}/${c}`;
+      return `<div class="card"><img alt="QR ${c}" src="/api/demo/qr?text=${encodeURIComponent(url)}" />
+        <div class="code">${c}</div><div class="url">${url}</div></div>`;
+    }).join('');
+  }
+  fetch('/api/demo/addresses').then(r => r.json()).then(ips => {
+    const sel = document.getElementById('ip');
+    if (!location.hostname.match(/^(localhost|127\.0\.0\.1)$/) && !ips.includes(location.hostname)) ips.unshift(location.hostname);
+    // Prefer the address the page was opened with, then a typical router range
+    ips.sort((a, b) => (b === location.hostname) - (a === location.hostname) || (b.startsWith('192.168.')) - (a.startsWith('192.168.')));
+    sel.innerHTML = ips.map(ip => `<option>${ip}</option>`).join('');
+    sel.onchange = () => render(sel.value);
+    render(ips[0] || location.hostname);
+  });
+</script>
+</body>
+</html>
