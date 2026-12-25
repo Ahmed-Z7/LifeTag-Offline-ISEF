@@ -22,14 +22,19 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.lifetag_mobile"
+        // Its own ID, so it installs next to older builds that were signed with other debug keys.
+        applicationId = "com.lifetag.guardian"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Plugins add x86_64 libraries even when Flutter is built for phones only, which leaves a broken mix.
+    if (System.getenv("LIFETAG_PHONE_ONLY") == "true") {
+        packaging { jniLibs.excludes += setOf("lib/x86_64/**", "lib/x86/**") }
     }
 
     buildTypes {

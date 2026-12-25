@@ -235,7 +235,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ClayInput(
           controller: _tagCodeController,
           label: 'Tag Code',
-          hintText: 'Enter 8-character code',
+          hintText: 'Enter the bracelet code',
           prefixIcon: LucideIcons.qrCode,
         ),
         const SizedBox(height: 32),
