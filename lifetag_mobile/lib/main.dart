@@ -39,7 +39,7 @@ void main() async {
   await container.read(notificationServiceProvider).initialize();
 
   // Offline (no internet) alerts: poll the local Life Tag server instead of relying on FCM
-  container.read(offlineAlertPollerProvider).start();
+  if (!kOnlineBuild) container.read(offlineAlertPollerProvider).start();
 
   runApp(
     UncontrolledProviderScope(

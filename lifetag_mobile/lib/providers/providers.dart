@@ -11,11 +11,15 @@ import '../core/services/offline_alert_poller.dart';
 /// Offline ISEF demo: the laptop running the Life Tag server on the local Wi-Fi.
 const String kOfflineServerUrl = 'http://192.168.8.10:5094';
 const String kOnlineServerUrl = 'https://life-tag.runasp.net';
+
+/// The public build talks to the hosted server and gets its alerts from Firebase.
+const bool kOnlineBuild = bool.fromEnvironment('LIFETAG_ONLINE');
+const String kDefaultServerUrl = kOnlineBuild ? kOnlineServerUrl : kOfflineServerUrl;
 const String _serverUrlKey = 'server_url';
 
 String normalizeServerUrl(String raw) {
   var url = raw.trim();
-  if (url.isEmpty) return kOfflineServerUrl;
+  if (url.isEmpty) return kDefaultServerUrl;
   if (!url.startsWith('http://') && !url.startsWith('https://')) url = 'http://$url';
   url = url.replaceAll(RegExp(r'/+$'), '');
   if (url.endsWith('/api')) url = url.substring(0, url.length - 4);
@@ -25,8 +29,9 @@ String normalizeServerUrl(String raw) {
 /// Server address (without /api), saved on the phone and editable from the
 /// login and settings screens.
 final serverUrlProvider = StateProvider<String>((ref) {
+  if (kOnlineBuild) return kOnlineServerUrl;
   final prefs = ref.watch(sharedPreferencesProvider);
-  return prefs.getString(_serverUrlKey) ?? kOfflineServerUrl;
+  return prefs.getString(_serverUrlKey) ?? kDefaultServerUrl;
 });
 
 Future<void> setServerUrl(WidgetRef ref, String raw) async {

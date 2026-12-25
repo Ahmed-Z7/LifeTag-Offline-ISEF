@@ -158,7 +158,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
             const SizedBox(height: 20),
 
-            Center(
+            if (!kOnlineBuild) Center(
               child: TextButton.icon(
                 onPressed: () => showServerSettingsDialog(context, ref),
                 icon: const Icon(LucideIcons.server, size: 16, color: Color(0xFF64748B)),

@@ -85,7 +85,7 @@ class SettingsScreen extends ConsumerWidget {
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF64748B), letterSpacing: 0.5),
             ),
           ),
-          _buildSettingsItem(
+          if (!kOnlineBuild) _buildSettingsItem(
             icon: LucideIcons.server,
             title: 'Server (offline demo)',
             onTap: () => showServerSettingsDialog(context, ref),
