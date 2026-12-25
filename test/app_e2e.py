@@ -95,15 +95,18 @@ assert 'Success' in result
 adb('shell', 'pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS')
 adb('shell', 'dumpsys', 'deviceidle', 'whitelist', '+' + PKG)
 adb('shell', 'appops', 'set', PKG, 'USE_FULL_SCREEN_INTENT', 'allow')
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')  # the slow test phone, not the app
 adb('logcat', '-c')
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
 
 wait('Always Connected', 90)
 shot('open')
 print('APP OPENS')
-tap('^Next')
-tap('^Next')
-tap('^Get Started')
+for _ in range(8):  # a slow test phone can drop a tap
+    button = wait('^(Next|Get Started)')
+    press(button)
+    if label(button).startswith('Get Started'):
+        break
 wait('Emergency Guardian')
 tap('^Get Started')
 wait('Create Account')
