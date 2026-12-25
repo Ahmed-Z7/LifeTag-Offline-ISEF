@@ -66,15 +66,17 @@ jobs:
           target: google_apis
           arch: x86_64
           script: |
-            echo "RESULT alone - $(adb install live.apk 2>&1 | tail -1)"
+            echo "::notice::api ${{ matrix.api }} alone - $(adb install live.apk 2>&1 | tail -1)"
             adb uninstall com.example.lifetag_mobile || true
             adb uninstall com.lifetag.guardian || true
-            echo "RESULT older app - $(adb install old.apk 2>&1 | tail -1)"
-            echo "RESULT over older app - $(adb install -r live.apk 2>&1 | tail -1)"
+            echo "::notice::api ${{ matrix.api }} older app - $(adb install old.apk 2>&1 | tail -1)"
+            echo "::notice::api ${{ matrix.api }} over older app - $(adb install -r live.apk 2>&1 | tail -1)"
 
   use:
     needs: apk
     runs-on: ubuntu-latest
+    env:
+      TAG: AMHCSZ
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -89,7 +91,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: python3 test/app_e2e.py LifeTag-Guardian-emulator.apk AMHCSZ shots
-      - uses: actions/upload-artifact@v4
+          script: mkdir -p shots; python3 -u test/app_e2e.py LifeTag-Guardian-emulator.apk "$TAG" shots > shots/log.txt 2>&1 || (cat shots/log.txt; exit 1)
+      - if: always()
+        run: cat shots/log.txt; zip -qr app-test.zip shots
+      - name: Publish the test result
         if: always()
-        with: { name: shots, path: shots }
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: guardian-online
+          files: app-test.zip
+          make_latest: false
