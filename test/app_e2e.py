@@ -85,8 +85,11 @@ def fill(*values):
         press(inputs()[i])
         adb('shell', 'input', 'text', value.replace(' ', '%s'))
         time.sleep(1)
-        adb('shell', 'input', 'keyevent', '111')  # closes the keyboard
-        time.sleep(1)
+        for _ in range(3):  # back closes the keyboard, and only when it is open
+            if 'mInputShown=true' not in adb('shell', 'dumpsys', 'input_method'):
+                break
+            adb('shell', 'input', 'keyevent', 'BACK')
+            time.sleep(1.5)
 
 
 result = adb('install', '-r', APK, timeout=240)
